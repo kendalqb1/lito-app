@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generador de Iconos PWA</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background: #0f0f0f;
+            color: #fff;
+        }
+        h1 { color: #10b981; }
+        canvas { border: 1px solid #10b981; margin: 20px 0; display: none; }
+        button {
+            background: #10b981;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 16px;
+            cursor: pointer;
+            border-radius: 5px;
+            margin: 10px;
+        }
+        button:hover { background: #059669; }
+        .info { background: #1a1a1a; padding: 15px; border-radius: 5px; margin: 20px 0; }
+    </style>
+</head>
+<body>
+    <h1>Generador de Iconos PWA - DrainCalc</h1>
+    <div class="info">
+        <p><strong>Instrucciones:</strong></p>
+        <ol>
+            <li>Haz clic en "Generar Icono 512x512"</li>
+            <li>La imagen se descargará automáticamente</li>
+            <li>Guárdala en la carpeta: <code>public/icons/icon-512x512.png</code></li>
+        </ol>
+    </div>
+
+    <button onclick="generateIcon()">Generar Icono 512x512</button>
+    <canvas id="canvas"></canvas>
+
+    <script>
+        async function generateIcon() {
+            const canvas = document.getElementById('canvas');
+            const ctx = canvas.getContext('2d');
+            const size = 512;
+
+            canvas.width = size;
+            canvas.height = size;
+
+            // Cargar el SVG
+            const svgContent = `
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#10b981"/>
+      <stop offset="100%" style="stop-color:#059669"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="100" fill="#0f0f0f"/>
+  <circle cx="256" cy="200" r="80" fill="url(#grad)"/>
+  <path d="M256 280 L256 400 M200 340 L256 400 L312 340" stroke="url(#grad)" stroke-width="24" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  <circle cx="160" cy="380" r="20" fill="#10b981" opacity="0.6"/>
+  <circle cx="352" cy="380" r="20" fill="#10b981" opacity="0.6"/>
+  <path d="M120 420 Q256 480 392 420" stroke="#10b981" stroke-width="8" stroke-linecap="round" fill="none" opacity="0.4"/>
+</svg>`;
+
+            const blob = new Blob([svgContent], { type: 'image/svg+xml' });
+            const url = URL.createObjectURL(blob);
+
+            const img = new Image();
+            img.onload = function() {
+                ctx.drawImage(img, 0, 0, size, size);
+
+                // Descargar la imagen
+                canvas.toBlob(function(blob) {
+                    const link = document.createElement('a');
+                    link.download = 'icon-512x512.png';
+                    link.href = URL.createObjectURL(blob);
+                    link.click();
+                    alert('¡Icono generado! Guárdalo en public/icons/icon-512x512.png');
+                });
+
+                URL.revokeObjectURL(url);
+            };
+
+            img.src = url;
+        }
+    </script>
+</body>
+</html>
